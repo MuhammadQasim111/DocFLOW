@@ -1,0 +1,2 @@
+﻿src/app/(dashboard)/jobs/[id]/page.tsx(22,17): error TS2322: Type 'number | null' is not assignable to type 'number'.
+  Type 'null' is not assignable to type 'number'.

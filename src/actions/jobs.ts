@@ -1,49 +1,34 @@
 "use server";
 
 import { ExtractedField, DocumentStatus } from "@/types";
-import { getJob, updateJob } from "@/lib/db";
+import { getJob, updateJob, db } from "@/lib/db";
+import { jobs } from "@/lib/db-schema";
+import { desc } from "drizzle-orm";
 
 export async function getJobDetailsAction(jobId: string) {
-    // Check our mock DB first
-    const dbJob = getJob(jobId);
+    const dbJob = await getJob(jobId);
 
-    if (dbJob) {
-        return {
-            id: dbJob.id,
-            documentName: dbJob.documentName,
-            status: dbJob.status,
-            extractedData: dbJob.extractedData,
-            costs: dbJob.costs
-        };
+    if (!dbJob) {
+        throw new Error(`Job session ${jobId} not found in the Intellect Engine.`);
     }
 
-    // Fallback for demo purposes if ID doesn't exist in memory after refresh
-    await new Promise(resolve => setTimeout(resolve, 500));
-
     return {
-        id: jobId,
-        documentName: "Invoice-Q4-Acme.pdf",
-        status: "PENDING_REVIEW" as DocumentStatus,
-        extractedData: [
-            { id: "f1", name: "Invoice Number", value: "INV-2024-001", type: "TEXT", confidence: 0.98 },
-            { id: "f2", name: "Date", value: "2024-02-15", type: "DATE", confidence: 0.95 },
-            { id: "f3", name: "Vendor Name", value: "Acme Corp", type: "TEXT", confidence: 0.92 },
-            { id: "f4", name: "Email", value: "billing@acme.com", type: "EMAIL", confidence: 0.88 },
-            { id: "f5", name: "Total Amount", value: "1250.50", type: "CURRENCY", confidence: 0.72 },
-            { id: "f6", name: "Tax Amount", value: "100.00", type: "CURRENCY", confidence: 0.65 },
-            { id: "f7", name: "Reference", value: "PO-789", type: "TEXT", confidence: 0.99 },
-        ] as ExtractedField[],
-        costs: 2.5
+        id: dbJob.id,
+        documentName: dbJob.documentName,
+        status: dbJob.status as DocumentStatus,
+        extractedData: dbJob.extractedData as ExtractedField[],
+        costs: dbJob.costs ?? 0
     };
 }
 
 export async function updateFieldValueAction(jobId: string, fieldId: string, newValue: any) {
-    const job = getJob(jobId);
+    const job = await getJob(jobId);
     if (job) {
-        const newData = job.extractedData.map(f =>
+        const currentData = (job.extractedData as ExtractedField[]) || [];
+        const newData = currentData.map(f =>
             f.id === fieldId ? { ...f, value: newValue, confidence: 1.0 } : f
         );
-        updateJob(jobId, { extractedData: newData });
+        await updateJob(jobId, { extractedData: newData });
     }
 
     return {
@@ -54,7 +39,12 @@ export async function updateFieldValueAction(jobId: string, fieldId: string, new
 }
 
 export async function approveJobAction(jobId: string) {
-    // Simulate approval
-    console.log(`Approving job ${jobId}`);
+    console.log(`[DB] Approving job ${jobId}`);
+    await updateJob(jobId, { status: 'APPROVED' as DocumentStatus });
     return { success: true };
+}
+
+export async function getAllJobsAction() {
+    const allJobs = await db.select().from(jobs).orderBy(desc(jobs.createdAt));
+    return allJobs;
 }

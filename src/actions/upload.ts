@@ -39,8 +39,8 @@ export async function uploadDocumentAction(formData: FormData) {
             throw new Error(extractedText || "Could not extract any meaningful text.");
         }
 
-        // Persist to Mock DB
-        saveJob({
+        // Persist to Neon DB
+        await saveJob({
             id: jobId,
             documentName: file.name,
             status: "PENDING_REVIEW",
@@ -84,8 +84,8 @@ export async function analyzeDocumentAction(jobId: string, documentText: string)
             ...f
         }));
 
-        // Update Job in mock DB
-        updateJob(jobId, {
+        // Update Job in Neon DB
+        await updateJob(jobId, {
             extractedData: fields,
             costs: Math.random() * 5 + 1 // Simulate cost
         });
@@ -107,18 +107,18 @@ export async function getTemplatesAction() {
 
 export async function finalizeJobAction(jobId: string, config: any) {
     try {
-        const job = getJob(jobId);
+        const job = await getJob(jobId);
         if (!job) throw new Error("Job not found");
 
         // If fields are empty, run AI analysis automatically now
-        if (job.extractedData.length === 0 && job.extractedText) {
+        if (job.extractedData && (job.extractedData as any[]).length === 0 && job.extractedText) {
             console.log("Auto-running AI analysis for job:", jobId);
             const result = await analyzeDocumentAction(jobId, job.extractedText);
             if (!result.success) throw new Error(result.error);
         }
 
         // Finalize status
-        updateJob(jobId, {
+        await updateJob(jobId, {
             status: "PENDING_REVIEW"
         });
 

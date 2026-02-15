@@ -35,17 +35,25 @@ import {
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { toast } from "sonner";
+import { getAllJobsAction } from "@/actions/jobs";
 
 export default function JobsPage() {
-    const [jobs, setJobs] = useState([
-        { id: "JOB-7721", name: "Invoice_Q4_2023.pdf", status: "COMPLETED", date: "Feb 15, 2024", type: "Invoice", credits: 1.5 },
-        { id: "JOB-7722", name: "Purchase_Order_88.png", status: "PROCESSING", date: "Feb 15, 2024", type: "PO", credits: 2.0 },
-        { id: "JOB-7723", name: "Contract_Final.pdf", status: "PENDING_REVIEW", date: "Feb 14, 2024", type: "Contract", credits: 5.0 },
-        { id: "JOB-7724", name: "Receipt_NYC.jpg", status: "COMPLETED", date: "Feb 14, 2024", type: "Receipt", credits: 0.5 },
-        { id: "JOB-7725", name: "ID_Scan_John.pdf", status: "FAILED", date: "Feb 13, 2024", type: "Identity", credits: 0.0 },
-        { id: "JOB-7726", name: "Billing_Statement.pdf", status: "COMPLETED", date: "Feb 12, 2024", type: "Finance", credits: 1.2 },
-        { id: "JOB-7727", name: "Tax_Form_1099.pdf", status: "COMPLETED", date: "Feb 11, 2024", type: "Tax", credits: 3.5 },
-    ]);
+    const [jobs, setJobs] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    React.useEffect(() => {
+        async function fetchJobs() {
+            try {
+                const data = await getAllJobsAction();
+                setJobs(data);
+            } catch (error) {
+                toast.error("Failed to load job history");
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchJobs();
+    }, []);
 
     const getStatusBadge = (status: string) => {
         switch (status) {
@@ -123,54 +131,72 @@ export default function JobsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {jobs.map((job) => (
-                            <TableRow key={job.id} className="group hover:bg-slate-50/50">
-                                <TableCell className="font-mono text-xs text-slate-400">{job.id}</TableCell>
-                                <TableCell>
-                                    <div className="flex flex-col">
-                                        <span className="font-semibold text-slate-900">{job.name}</span>
-                                        <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">{job.date}</span>
-                                    </div>
-                                </TableCell>
-                                <TableCell>{getStatusBadge(job.status)}</TableCell>
-                                <TableCell>
-                                    <Badge variant="outline" className="text-slate-500 font-medium">
-                                        {job.type}
-                                    </Badge>
-                                </TableCell>
-                                <TableCell className="text-right font-bold text-slate-700">
-                                    {job.credits > 0 ? `-${job.credits.toFixed(1)}` : '0.0'}
-                                </TableCell>
-                                <TableCell className="text-right">
-                                    <DropdownMenu>
-                                        <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500">
-                                                <MoreVertical size={16} />
-                                            </Button>
-                                        </DropdownMenuTrigger>
-                                        <DropdownMenuContent align="end">
-                                            <Link href={`/jobs/${job.id}`}>
-                                                <DropdownMenuItem className="cursor-pointer">
-                                                    <Eye className="mr-2 h-4 w-4" /> View Workspace
-                                                </DropdownMenuItem>
-                                            </Link>
-                                            <DropdownMenuItem className="cursor-pointer">
-                                                <Download className="mr-2 h-4 w-4" /> Download Result
-                                            </DropdownMenuItem>
-                                            <DropdownMenuItem className="cursor-pointer text-rose-600 focus:text-rose-600 focus:bg-rose-50">
-                                                <Trash2 className="mr-2 h-4 w-4" /> Delete Job
-                                            </DropdownMenuItem>
-                                        </DropdownMenuContent>
-                                    </DropdownMenu>
+                        {isLoading ? (
+                            <TableRow>
+                                <TableCell colSpan={6} className="text-center py-20">
+                                    <Loader2 className="h-8 w-8 text-indigo-600 animate-spin mx-auto mb-2" />
+                                    <p className="text-slate-500">Loading your engine data...</p>
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        ) : jobs.length === 0 ? (
+                            <TableRow>
+                                <TableCell colSpan={6} className="text-center py-20">
+                                    <AlertCircle className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                                    <p className="text-slate-500">No jobs found. Start by uploading a document!</p>
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            jobs.map((job) => (
+                                <TableRow key={job.id} className="group hover:bg-slate-50/50">
+                                    <TableCell className="font-mono text-xs text-slate-400">{job.id}</TableCell>
+                                    <TableCell>
+                                        <div className="flex flex-col">
+                                            <span className="font-semibold text-slate-900">{job.documentName}</span>
+                                            <span className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">
+                                                {new Date(job.createdAt).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>{getStatusBadge(job.status)}</TableCell>
+                                    <TableCell>
+                                        <Badge variant="outline" className="text-slate-500 font-medium">
+                                            Auto-Detect
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell className="text-right font-bold text-slate-700">
+                                        {job.costs > 0 ? `-$${job.costs.toFixed(2)}` : '$0.00'}
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500">
+                                                    <MoreVertical size={16} />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <Link href={`/jobs/${job.id}`}>
+                                                    <DropdownMenuItem className="cursor-pointer">
+                                                        <Eye className="mr-2 h-4 w-4" /> View Workspace
+                                                    </DropdownMenuItem>
+                                                </Link>
+                                                <DropdownMenuItem className="cursor-pointer">
+                                                    <Download className="mr-2 h-4 w-4" /> Download Result
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem className="cursor-pointer text-rose-600 focus:text-rose-600 focus:bg-rose-50">
+                                                    <Trash2 className="mr-2 h-4 w-4" /> Delete Job
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        )}
                     </TableBody>
                 </Table>
             </div>
 
             <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-500">Showing 7 of 124 jobs</p>
+                <p className="text-xs text-slate-500">Showing {jobs.length} jobs</p>
                 <div className="flex gap-2">
                     <Button variant="outline" size="sm" disabled>Previous</Button>
                     <Button variant="outline" size="sm">Next</Button>
