@@ -12,8 +12,8 @@
 
 ---
 
-## 💼 The Business Problem: The "Data Entry Tax"
-Modern enterprises lose thousands of man-hours every year to the **"Data Entry Tax."**
+## 💼 The Business Problem: The "Data Entry Task"
+Modern enterprises lose thousands of man-hours every year to the **"Data Entry Task."**
 *   **Inaccuracy**: Manual entry has a 1-4% error rate, leading to costly billing mistakes.
 *   **Latency**: Traditional OCR takes 10-30 seconds per page and often fails on "dirty" scans or complex layouts.
 *   **Cost**: Legacy enterprise solutions (ABBYY, Kofax) are prohibitively expensive and require complex training.
