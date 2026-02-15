@@ -1,6 +1,6 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/lucide-react/lucide/main/icons/workflow.svg" width="80" height="80" alt="DocFlow Logo" />
-  <h1>🚀 DocFlow Pro</h1>
+  <h1> DocFlow Pro</h1>
   <p><strong>The Real-Time Intelligent Document Processing (IDP) Engine</strong></p>
 
   <p>
@@ -12,7 +12,7 @@
 
 ---
 
-## 💼 The Business Problem: The "Data Entry Task"
+##  The Business Problem: The "Data Entry Task"
 Modern enterprises lose thousands of man-hours every year to the **"Data Entry Task."**
 *   **Inaccuracy**: Manual entry has a 1-4% error rate, leading to costly billing mistakes.
 *   **Latency**: Traditional OCR takes 10-30 seconds per page and often fails on "dirty" scans or complex layouts.
@@ -22,7 +22,7 @@ Modern enterprises lose thousands of man-hours every year to the **"Data Entry T
 
 ---
 
-## 🏎️ Outcompeting the Status Quo
+##  Outcompeting the Status Quo
 How DocFlow Pro leaves existing competitors (AWS Textract, Tesseract, etc.) in the dust:
 
 1.  **Intelligence over OCR**: Unlike competitors that simply look for characters, we use **Meta Llama 4 Scout Vision**. Our engine *understands* the document context, recognizing that a number next to "Total" is a currency, even if the layout is messy.
@@ -32,7 +32,7 @@ How DocFlow Pro leaves existing competitors (AWS Textract, Tesseract, etc.) in t
 
 ---
 
-## 🛠️ The Technical Battle: Challenges & Breakthroughs
+##  The Technical Battle: Challenges & Breakthroughs
 
 During the development of DocFlow Pro, we faced critical engineering hurdles that required innovative solutions:
 
@@ -50,7 +50,7 @@ During the development of DocFlow Pro, we faced critical engineering hurdles tha
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 - **Frontend**: Next.js 16 (Turbopack), Tailwind CSS 4, Framer Motion.
 - **Intelligence**: Groq LPU + Llama 4 Scout Vision.
 - **Data Layer**: Robust server actions with optimistic client-side synchronization.
@@ -59,6 +59,6 @@ During the development of DocFlow Pro, we faced critical engineering hurdles tha
 ---
 
 <div align="center">
-  <p>Created with ❤️ for the future of Intelligent Workflows</p>
+  <p>Created with  for the future of Intelligent Workflows</p>
   <p><strong>DocFlow Pro © 2026</strong></p>
 </div>
