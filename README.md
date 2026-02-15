@@ -1,8 +1,8 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/lucide-react/lucide/main/icons/workflow.svg" width="80" height="80" alt="DocFlow Logo" />
   <h1> DocFlow Pro</h1>
-  <p><strong>The Real-Time Intelligent Document Processing (IDP) Engine</strong></p>
-
+  <p><strong>The Real-Time Intelligent Document Processing (IDP) Engines</strong></p>
+ 
   <p>
     <img src="https://img.shields.io/badge/Engine-Llama_4_Scout-blueviolet?style=for-the-badge&logo=meta" alt="Engine" />
     <img src="https://img.shields.io/badge/Speed-LPU_Accelerated-emerald?style=for-the-badge" alt="Speed" />
